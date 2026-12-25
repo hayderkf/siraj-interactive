@@ -222,7 +222,12 @@ function user(dir) { if (auto) setAuto(false); ask(dir) }      // أي حركة 
 $('next').addEventListener('click', () => user(1)); $('prev').addEventListener('click', () => user(-1))
 $('again').addEventListener('click', () => ask('reset')); $('redo').addEventListener('click', () => ask('reset'))
 $('auto').addEventListener('click', () => setAuto(!auto)); $('snd').addEventListener('click', () => setSound(!sound))
-v.addEventListener('loadeddata', async () => { ready = true; await seek(rest(scene)); draw(); run() })
+v.addEventListener('loadeddata', async () => { if (ready) return; ready = true; if (playingTo < 0) v.pause(); await seek(rest(scene)); draw(); run() })
+// الجوال لا يحمّل الفيلم قبل أن يُطلب تشغيله، فلا يصل حدث loadeddata وتبقى الصفحة بلا استجابة. تشغيل صامت قصير يبدأ التحميل، ويُعاد عند أول لمسة أو ضغطة إن منعه المتصفح.
+let waking = false
+function wake() { if (ready || waking) return; waking = true; const end = () => { waking = false; if (playingTo < 0) v.pause() }; const p = v.play(); if (p) p.then(end, () => { waking = false }); else end() }
+;['touchend', 'click', 'keydown'].forEach(t => addEventListener(t, wake, true))
+wake()
 v.addEventListener('seeked', () => { if (playingTo < 0) draw() })
 addEventListener('resize', size)
 size(); showCap(0); requestAnimationFrame(tick)
