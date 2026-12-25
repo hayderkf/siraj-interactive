@@ -45,6 +45,8 @@
   .nav { display: flex; align-items: center; gap: 10px; direction: ltr; }
   .hint { font-size: 14px; color: var(--paper); transition: opacity .4s; text-shadow: 0 1px 10px rgba(24,13,58,.9); }
   body:not(.start) .hint { opacity: 0; }
+  /* رقم الإصدار: صغير وخافت تحت شريط التقدم، لمن يبحث عنه فقط. */
+  .ver { position: fixed; left: clamp(18px, 4vw, 56px); bottom: calc(5px + env(safe-area-inset-bottom)); font: 10px/1 ui-monospace, Menlo, monospace; color: var(--paper); opacity: .32; direction: ltr; pointer-events: none; z-index: 3; }
   #redo { display: none; font-size: 16px; padding: 11px 22px; }
   .end #redo { display: inline-flex; } .end .nav { display: none; }
   /* الجوال: النص يقترب من الكتاب، والأزرار العليا أيقونات فقط. */
@@ -78,6 +80,8 @@
   <button class="btn" id="redo" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/></svg><span>اقلب الكتاب من جديد</span></button>
 </div>
 <div class="bar" aria-hidden="true"><i id="fill"></i></div>
+<!-- رقم الإصدار وتاريخه: يُزاد مع كل نسخة تُسلَّم للنشر. -->
+<div class="ver" id="ver">v4 · 2026-12-26</div>
 <script src="scenes.js"></script>
 <script>
 // الفيلم ملف فيديو واحد: المقطع j يشغل الثواني من (j-1)*D إلى j*D، وآخر إطار فيه هو المشهد j مكتملاً.
