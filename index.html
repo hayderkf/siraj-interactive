@@ -222,11 +222,17 @@ function user(dir) { if (auto) setAuto(false); ask(dir) }      // أي حركة 
 $('next').addEventListener('click', () => user(1)); $('prev').addEventListener('click', () => user(-1))
 $('again').addEventListener('click', () => ask('reset')); $('redo').addEventListener('click', () => ask('reset'))
 $('auto').addEventListener('click', () => setAuto(!auto)); $('snd').addEventListener('click', () => setSound(!sound))
-v.addEventListener('loadeddata', async () => { if (ready) return; ready = true; if (playingTo < 0) v.pause(); await seek(rest(scene)); draw(); run() })
-// الجوال لا يحمّل الفيلم قبل أن يُطلب تشغيله، فلا يصل حدث loadeddata وتبقى الصفحة بلا استجابة. تشغيل صامت قصير يبدأ التحميل، ويُعاد عند أول لمسة أو ضغطة إن منعه المتصفح.
-let waking = false
-function wake() { if (ready || waking) return; waking = true; const end = () => { waking = false; if (playingTo < 0) v.pause() }; const p = v.play(); if (p) p.then(end, () => { waking = false }); else end() }
+// الجوال لا يحمّل بيانات الفيلم قبل أن يُطلب تشغيله، فلا يصل loadeddata وحده وتبقى الصفحة على الغلاف.
+// لذلك يُشغَّل الفيلم (وهو صامت) لحظة عند فتح الصفحة ليبدأ التحميل، وإن منعه المتصفح يُعاد داخل أول لمسة أو ضغطة، والطلب المحفوظ يُنفَّذ حين يجهز.
+let unlocked = false, waking = false
+function wake() {
+  if (unlocked || waking) return; waking = true
+  const done = ok => { waking = false; if (ok) unlocked = true; if (playingTo < 0) { v.pause(); if (ready && !busy) seek(rest(scene)).then(draw) } }
+  let p; try { p = v.play() } catch (e) {}
+  if (p && p.then) p.then(() => done(true), () => done(false)); else done(!!p)
+}
 ;['touchend', 'click', 'keydown'].forEach(t => addEventListener(t, wake, true))
+v.addEventListener('loadeddata', async () => { if (ready) return; ready = true; await seek(rest(scene)); draw(); run() })
 wake()
 v.addEventListener('seeked', () => { if (playingTo < 0) draw() })
 addEventListener('resize', size)
